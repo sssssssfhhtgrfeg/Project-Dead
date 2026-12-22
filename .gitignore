@@ -1,0 +1,32 @@
+# Build outputs and binaries
+*.prx
+*.elf
+*.oelf
+*.o
+*.a
+*.bin
+*.pkg
+*.sfo
+build/
+dist/
+
+# Local secrets and environment
+.env
+.env.*
+*.local.ini
+rdr2_custom_config.ini
+local_overrides/
+
+# Local test overrides / scratch
+tests/local/
+*.local
+*.log
+
+# Editors / OS / tooling
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.build-tools/

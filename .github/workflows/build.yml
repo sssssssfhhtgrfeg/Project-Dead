@@ -1,0 +1,29 @@
+name: build plugin
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build inside OpenOrbis + GoldHEN container
+        run: |
+          docker build --platform linux/amd64 -t rdr2-sandbox-build .
+          docker run --rm --platform linux/amd64 \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$PWD,dst=/workspace" \
+            rdr2-sandbox-build
+
+      - name: Check artifact
+        run: test -f rdr2_offline_sandbox_132.prx
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rdr2_offline_sandbox_132
+          path: rdr2_offline_sandbox_132.prx
+          if-no-files-found: error
