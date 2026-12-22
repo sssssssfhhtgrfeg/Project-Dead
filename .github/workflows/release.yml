@@ -1,0 +1,36 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "release version / tag, e.g. v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build inside OpenOrbis + GoldHEN container
+        run: |
+          docker build --platform linux/amd64 -t rdr2-sandbox-build .
+          docker run --rm --platform linux/amd64 \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$PWD,dst=/workspace" \
+            rdr2-sandbox-build
+          cp rdr2_offline_sandbox_132.prx "rdr2_offline_sandbox_132-${{ inputs.version }}.prx"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.version }}" "rdr2_offline_sandbox_132-${{ inputs.version }}.prx" \
+            --repo "${{ github.repository }}" \
+            --title "RDR2 Offline Sandbox ${{ inputs.version }}" \
+            --notes "Offline single-player sandbox plugin for Red Dead Redemption 2 v1.32 on GoldHEN (CUSA03041 US / CUSA08519 EU). Install rdr2_offline_sandbox_132.prx in /data/GoldHEN/plugins/ and add it under the matching title ID in plugins.ini. Open the menu with R1 + O. Offline Story Mode only."
